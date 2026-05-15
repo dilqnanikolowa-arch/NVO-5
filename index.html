@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математическо предизвикателство - Вариант 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #f8fafc;
+        }
+        .container-box {
+            box-shadow: 0 25px 60px -15px rgba(0,0,0,0.1);
+        }
+        .choice-item {
+            transition: all 0.2s ease-in-out;
+        }
+        .choice-item:hover {
+            transform: scale(1.015);
+            border-color: #6366f1;
+            background-color: #fefeff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="max-w-md w-full bg-white p-10 rounded-[3rem] container-box text-center border-t-8 border-indigo-600">
+        <div class="mb-6 inline-flex p-5 bg-indigo-50 rounded-3xl text-indigo-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-gray-800 mb-2">МАТЕМАТИКА</h1>
+        <p class="text-indigo-500 font-bold mb-10 tracking-[0.3em] uppercase text-[10px]">Вариант 5 • Финален тест</p>
+        
+        <div class="mb-8">
+            <label for="user-name" class="block text-left text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest ml-2">Твоето име</label>
+            <input type="text" id="user-name" class="w-full px-6 py-5 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-indigo-600 focus:bg-white focus:outline-none text-lg font-bold transition-all text-center" placeholder="Име и фамилия">
+        </div>
+        <button onclick="startGame()" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all hover:-translate-y-1">ЗАПОЧНИ ИЗПИТА</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="game-screen" class="max-w-2xl w-full bg-white p-8 md:p-12 rounded-[3rem] container-box hidden">
+        <div class="flex justify-between items-center mb-8">
+            <div class="space-y-1">
+                <p id="player-display" class="text-indigo-600 font-black text-[10px] uppercase tracking-[0.2em]"></p>
+                <div class="flex items-end space-x-1">
+                    <span class="text-5xl font-black text-gray-900 leading-none" id="q-num-box">01</span>
+                    <span class="text-gray-300 font-bold text-lg">/ 23</span>
+                </div>
+            </div>
+            <div id="progress-percent" class="text-indigo-100 font-black text-5xl">0%</div>
+        </div>
+        
+        <div class="w-full bg-gray-100 h-2.5 rounded-full mb-12 overflow-hidden">
+            <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="question-container">
+            <div class="min-h-[100px]">
+                <h2 id="question-text" class="text-xl md:text-2xl text-gray-800 mb-10 font-bold leading-relaxed"></h2>
+            </div>
+            <div id="options" class="grid gap-4">
+                <!-- Options injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="max-w-xl w-full bg-white p-12 rounded-[3.5rem] container-box text-center hidden">
+        <h2 class="text-4xl font-black text-gray-900 mb-2 italic">ГОТОВО!</h2>
+        <p id="final-name" class="text-indigo-600 font-bold text-xl mb-12"></p>
+        
+        <div class="grid grid-cols-2 gap-6 mb-12">
+            <div class="bg-blue-50 p-8 rounded-3xl border-2 border-blue-100">
+                <span class="block text-5xl font-black text-blue-600 mb-2" id="correct-count">0</span>
+                <span class="text-[10px] text-blue-800 uppercase font-black tracking-widest">ВЕРНИ</span>
+            </div>
+            <div class="bg-orange-50 p-8 rounded-3xl border-2 border-orange-100">
+                <span class="block text-5xl font-black text-orange-600 mb-2" id="wrong-count">0</span>
+                <span class="text-[10px] text-orange-800 uppercase font-black tracking-widest">ГРЕШНИ</span>
+            </div>
+        </div>
+
+        <div class="text-left space-y-5 mb-12">
+            <div class="p-6 bg-slate-50 rounded-[2rem]">
+                <h3 class="text-blue-700 text-[10px] font-black uppercase mb-3 tracking-widest flex items-center">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full mr-3"></span> Правилни номера:
+                </h3>
+                <p id="correct-numbers" class="text-gray-700 font-bold text-lg"></p>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-[2rem]">
+                <h3 class="text-orange-700 text-[10px] font-black uppercase mb-3 tracking-widest flex items-center">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full mr-3"></span> Сгрешени номера:
+                </h3>
+                <p id="wrong-numbers" class="text-gray-700 font-bold text-lg"></p>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="w-full bg-indigo-600 text-white py-6 rounded-2xl font-black text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100">НОВ ТЕСТ</button>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Числото 2,0408 се чете:", a: ["2 цяло и четиристотин и осем десети", "2 цяло и четиристотин и осем хилядни", "2 цяло и четиристотин и осем десетохилядни", "2 цяло и четиристотин и осем стотни"], correct: 2 },
+            { q: "Коя от дробите е най-голяма?", a: ["\\(\\frac{13}{4}\\)", "\\(\\frac{13}{13}\\)", "\\(\\frac{13}{15}\\)", "\\(\\frac{13}{10}\\)"], correct: 0 },
+            { q: "Сборът на десетичните числа 7,38 и 214,5 е:", a: ["221,88", "21,88", "222,18", "221,43"], correct: 0 },
+            { q: "Пресметнете сбора на \\(\\frac{4}{7}\\) и \\(\\frac{1}{3}\\):", a: ["\\(\\frac{5}{10}\\)", "\\(\\frac{5}{21}\\)", "\\(\\frac{19}{21}\\)", "\\(\\frac{12}{7}\\)"], correct: 2 },
+            { q: "Пресметнете разликата на \\(\\frac{7}{8}\\) и \\(\\frac{2}{5}\\):", a: ["\\(\\frac{5}{3}\\)", "\\(\\frac{19}{40}\\)", "\\(\\frac{9}{40}\\)", "\\(\\frac{5}{40}\\)"], correct: 1 },
+            { q: "Кое от равенствата НЕ е вярно?", a: ["\\(\\frac{2}{5} \\cdot \\frac{3}{7} = \\frac{3}{7} \\cdot \\frac{2}{5}\\)", "\\(\\frac{2}{5} \\cdot \\frac{3}{7} = \\frac{2 \\cdot 3}{5 \\cdot 7}\\)", "\\(\\frac{2}{5} \\cdot \\frac{3}{7} = \\frac{2 \\cdot 7 + 5 \\cdot 3}{35}\\)", "\\( 0,4 \\cdot \\frac{3}{7} = \\frac{2}{5} \\cdot \\frac{3}{7} \\)"], correct: 2 },
+            { q: "Намерете произведението на числата 0,008 и 4,5:", a: ["0,036", "0,36", "0,0036", "3,6"], correct: 0 },
+            { q: "Намерете частното на числата \\(\\frac{5}{9}\\) и \\(\\frac{10}{27}\\):", a: ["\\(\\frac{3}{2}\\)", "\\(\\frac{2}{3}\\)", "\\(\\frac{50}{90}\\)", "\\(\\frac{1}{2}\\)"], correct: 0 },
+            { q: "Изчислете стойността на израза: \\( 14,4 - 2,4 \\cdot 5 = \\)", a: ["60", "2,4", "12", "14,4"], correct: 1 },
+            { q: "Изчислете стойността на израза: \\( \\frac{1}{2} + 1\\frac{1}{3} \\cdot \\frac{3}{4} = \\)", a: ["\\( 1\\frac{1}{2} \\)", "2", "\\( 1 \\)", "\\( \\frac{3}{2} \\)"], correct: 0 },
+            { q: "На колко е равен x, ако \\( x + 6,75 = 15,2 \\)?", a: ["21,95", "8,45", "9,45", "8,55"], correct: 1 },
+            { q: "Намислих число. Умножих го по \\(\\frac{2}{5}\\) и получих 0,6. Числото е:", a: ["1,5", "0,24", "0,3", "1,2"], correct: 0 },
+            { q: "Кое от числата се дели на 3?", a: ["4501", "8882", "9105", "3113"], correct: 2 },
+            { q: "НОК(20; 24) = ?", a: ["4", "120", "240", "480"], correct: 1 },
+            { q: "Къде закръглянето до десетите е ГРЕШНО?", a: ["\\( 3,45 \\approx 3,5 \\)", "\\( 7,12 \\approx 7,1 \\)", "\\( 10,99 \\approx 11,0 \\)", "\\( 0,84 \\approx 0,9 \\)"], correct: 3 },
+            { q: "На колко са равни 45% от 80?", a: ["36", "3,6", "360", "40"], correct: 0 },
+            { q: "50 минути са равни на:", a: ["\\(\\frac{5}{6}\\) ч.", "0,5 ч.", "\\(\\frac{1}{2}\\) ч.", "0,50 ч."], correct: 0 },
+            { q: "Обиколката на равностранен триъгълник със страна 7,45 см е:", a: ["22,35 см", "14,9 см", "21,45 см", "22,25 см"], correct: 0 },
+            { q: "Лице на трапец с основи 6,2 см и 3,8 см и височина 4,4 см е:", a: ["44 кв. см", "22 кв. см", "27,28 кв. см", "21 кв. см"], correct: 1 },
+            { q: "Лице на правоъгълен триъгълник е 15,75 кв. см, а единият катет е 4,5 см. Другият е:", a: ["3,5 см", "7 см", "14 см", "6,5 см"], correct: 1 },
+            { q: "Яна купува 1,2 кг кашкавал по 15,50 лв./кг и 3 бутилки вода по 1,15 лв. Рестото от 50 лв. е:", a: ["22,05 лв.", "27,95 лв.", "31,45 лв.", "25,05 лв."], correct: 1 },
+            { q: "Филм започва в 16:40 и продължава 115 минути. В колко часа ще свърши?", a: ["18:35", "18:45", "18:55", "18:25"], correct: 0 },
+            { q: "Стойността на \\( (5,4 \\cdot 6,8 - 5,4 \\cdot 5,8) : 0,9 \\) е:", a: ["6", "5,4", "9", "4,8"], correct: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let playerName = "";
+        let correctAnswersCount = 0;
+        let resultsSummary = []; 
+
+        function startGame() {
+            const nameInput = document.getElementById('user-name').value;
+            if (nameInput.trim() === "") {
+                alert("Моля, напишете своето име!");
+                return;
+            }
+            playerName = nameInput;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('player-display').innerText = playerName;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = questions[currentQuestion];
+            const qNum = currentQuestion + 1;
+            document.getElementById('q-num-box').innerText = qNum < 10 ? '0' + qNum : qNum;
+            
+            const percent = Math.round((currentQuestion / questions.length) * 100);
+            document.getElementById('progress-percent').innerText = percent + '%';
+            document.getElementById('progress-bar').style.width = percent + '%';
+            
+            document.getElementById('question-text').innerHTML = qData.q;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = "";
+            
+            qData.a.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "choice-item w-full text-left p-6 border-2 border-gray-100 rounded-3xl bg-white text-gray-700 font-bold flex items-center shadow-sm";
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl text-center leading-10 mr-5 font-black border border-indigo-100 uppercase text-xs">${String.fromCharCode(97 + index)}</span> 
+                    <span class="flex-grow">${option}</span>
+                `;
+                btn.onclick = () => selectOption(index);
+                optionsDiv.appendChild(btn);
+            });
+
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function selectOption(index) {
+            const isCorrect = (index === questions[currentQuestion].correct);
+            if (isCorrect) correctAnswersCount++;
+            resultsSummary.push(isCorrect);
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-name').innerText = playerName;
+            document.getElementById('correct-count').innerText = correctAnswersCount;
+            document.getElementById('wrong-count').innerText = questions.length - correctAnswersCount;
+
+            const correctNums = [];
+            const wrongNums = [];
+
+            resultsSummary.forEach((res, idx) => {
+                if (res) {
+                    correctNums.push(idx + 1);
+                } else {
+                    wrongNums.push(idx + 1);
+                }
+            });
+
+            document.getElementById('correct-numbers').innerText = correctNums.length > 0 ? correctNums.join(", ") : "Няма";
+            document.getElementById('wrong-numbers').innerText = wrongNums.length > 0 ? wrongNums.join(", ") : "Няма";
+        }
+    </script>
+</body>
+</html>
